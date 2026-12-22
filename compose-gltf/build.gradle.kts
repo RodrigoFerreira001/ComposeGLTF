@@ -305,22 +305,23 @@ if (!isBuildingBridge && natives["fingerprint"] != bridgeFingerprint) {
     )
 }
 
-val desktopLibraries = tasks.register<Sync>("prepareDesktopLibraries") {
-    into(layout.buildDirectory.dir("desktopLibraries"))
-    desktopSystems.forEach { system ->
-        if (isBuildingBridge && system == hostSystem) {
-            from(buildDesktopBridge!!) { into("native/${system.id}") }
-            return@forEach
-        }
-        val checksum = natives.getProperty(system.id) ?: return@forEach
+val bridgeDownloads = desktopSystems
+    .filter { natives.getProperty(it.id) != null && !(isBuildingBridge && it == hostSystem) }
+    .associateWith { system ->
         val release = natives.getProperty("release")
-        val download = tasks.register<DownloadTask>("downloadBridge${system.id.toTaskSuffix()}") {
+        tasks.register<DownloadTask>("downloadBridge${system.id.toTaskSuffix()}") {
             url = "https://github.com/RodrigoFerreira001/ComposeGLTF/releases/download/$release/${system.id}-${system.library}"
-            sha256 = checksum
+            sha256 = natives.getProperty(system.id)
             destination = layout.buildDirectory.file("bridge/$release/${system.id}/${system.library}")
         }
+    }
+
+val desktopLibraries = tasks.register<Sync>("prepareDesktopLibraries") {
+    into(layout.buildDirectory.dir("desktopLibraries"))
+    bridgeDownloads.forEach { (system, download) ->
         from(download.map { it.destination }) { into("native/${system.id}") }
     }
+    if (isBuildingBridge) from(buildDesktopBridge!!) { into("native/${hostSystem!!.id}") }
 }
 
 // What is on Maven Central cannot be replaced, so it has to work on every system.
