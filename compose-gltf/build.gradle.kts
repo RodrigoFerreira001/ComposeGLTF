@@ -31,7 +31,7 @@ mavenPublishing {
 
     pom {
         name = "ComposeGLTF"
-        description = "Interactive glTF/GLB viewer for Compose Multiplatform, rendered by Google Filament on Android, iOS, Desktop and Web."
+        description = "Interactive 3D model viewer for Compose Multiplatform. Loads glTF and GLB files and renders them with Google Filament."
         url = "https://github.com/RodrigoFerreira001/ComposeGLTF"
 
         licenses {

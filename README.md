@@ -1,7 +1,7 @@
-<h1 align="center">ComposeGLTF</h1>
+<h1 align="center">ComposeGLTF: 3D models in Compose Multiplatform</h1>
 
-<p align="center"><b>An interactive glTF/GLB viewer for Compose Multiplatform</b></p>
-<p align="center">One <code>SceneView</code> composable and one renderer, Google's <a href="https://github.com/google/filament">Filament</a>, on Android, iOS, Desktop and Web.</p>
+<p align="center"><b>Interactive 3D model viewer for glTF and GLB files, rendered by Google Filament</b></p>
+<p align="center">One <code>SceneView</code> composable and one 3D engine, <a href="https://github.com/google/filament">Filament</a>, on Android, iOS, Desktop and Web.</p>
 
 <p align="center">
   <a href="https://search.maven.org/search?q=g:dev.catbit+a:compose-gltf"><img src="https://img.shields.io/maven-central/v/dev.catbit/compose-gltf?label=Maven%20Central&color=2A6DB2" alt="Maven Central"></a>
@@ -14,21 +14,21 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/showcase/home.png" alt="The ComposeGLTF sample running on Web, Desktop, Android and iOS" width="100%" />
+  <img src="docs/assets/showcase/home.png" alt="3D glTF models displayed by ComposeGLTF on Web, Desktop, Android and iOS" width="100%" />
 </p>
 
 ---
 
-ComposeGLTF displays a 3D model inside a Compose layout and lets people work with its **parts**: tap one, find out which it is, paint it, hide it, see through the others, or pin a composable to it. It suits product configurators, inspections, BIM and CAD viewers, and any app where the model is something to interact with rather than a picture.
+ComposeGLTF is a 3D viewer for Compose Multiplatform. It loads **glTF** and **GLB** models, renders them with **Filament**, Google's physically based rendering engine, and lets people work with their **parts**: tap one, find out which it is, paint it, hide it, see through the others, or pin a composable to it. It suits product configurators, inspections, BIM and CAD viewers, and any app where the 3D model is something to interact with rather than a picture.
 
-- **The same everywhere.** Camera, gestures, picking and painting are common code, over the same engine on every platform.
+- **The same everywhere.** Camera, gestures, picking and painting are common code, over the same Filament engine on every platform.
 - **Parts, not triangles.** Nodes keep the exact names they have in the file, so they match the data you already have.
 - **Real Compose.** Clipping, overlays, scrolling parents and layout changes work as with any other composable.
 - **Quiet.** Nothing is drawn while nothing changes, and nodes painted alike share materials.
 
 ## Contents
 
-[Install](#install) · [Quick start](#quick-start) · [Gestures](#gestures) · [Features](#features) · [Nodes](#nodes) · [Loading models](#loading-models) · [Platforms](#platforms) · [Sample](#sample) · [Building and testing](#building-and-testing) · [License](#license)
+[Install](#install) · [Quick start](#quick-start) · [Gestures](#gestures) · [Features](#features) · [Nodes](#nodes) · [Loading models](#loading-gltf-and-glb-models) · [Platforms](#platforms) · [Sample](#sample) · [Building and testing](#building-and-testing) · [License](#license)
 
 ## Install
 
@@ -148,7 +148,7 @@ Limits worth knowing:
 - `isPart` is true for named leaves that have a parent, which is usually what a list of parts should contain.
 - `extras` has the custom properties of the node, as JSON.
 
-## Loading models
+## Loading glTF and GLB models
 
 `load` takes the bytes of a **GLB**, or of a glTF with its buffers embedded, from wherever you have them: `Res.readBytes`, the network or a file. The bytes are not retained.
 
