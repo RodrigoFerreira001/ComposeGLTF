@@ -1,0 +1,5 @@
+package = dev.catbit.composegltf.bridge
+headers = scene_bridge.h
+headerFilter = scene_bridge.h
+staticLibraries = libcomposegltf.a
+linkerOpts = -lc++ -framework Metal -framework QuartzCore -framework CoreVideo -framework IOSurface

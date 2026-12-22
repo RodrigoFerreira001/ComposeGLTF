@@ -1,0 +1,122 @@
+# Builds and tests the desktop libraries on each system. Pushing a tag such as `natives-2` also
+# publishes them as a release, for compose-gltf/native/natives.properties to pin.
+name: Native libraries
+
+on:
+  push:
+    branches: ['**']
+    tags: ['natives-*']
+    paths: ['compose-gltf/native/**', 'compose-gltf/build.gradle.kts', 'gradle/libs.versions.toml', '.github/workflows/natives.yml']
+  pull_request:
+    paths: ['compose-gltf/native/**', 'compose-gltf/build.gradle.kts', 'gradle/libs.versions.toml', '.github/workflows/natives.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: natives-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.id }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: macos-arm64, os: macos-15, library: libcomposegltf.dylib }
+          - { id: linux-x64, os: ubuntu-24.04, library: libcomposegltf.so }
+          - { id: linux-arm64, os: ubuntu-24.04-arm, library: libcomposegltf.so }
+          - { id: windows-x64, os: windows-2022, library: composegltf.dll }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Set up clang and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang-17 lld-17 libc++-17-dev libc++abi-17-dev xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libfontconfig1
+          sudo ln -sf /usr/bin/clang++-17 /usr/local/bin/clang++
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" > nul && set" | Where-Object { $_ -match '^(PATH|INCLUDE|LIB|LIBPATH)=' } | Add-Content $env:GITHUB_ENV
+
+      - name: Build
+        run: ./gradlew :compose-gltf:buildDesktopBridge --no-configuration-cache 2>&1 | tee build.log
+
+      # GitHub's machines have no GPU, and Windows does not come with a software OpenGL that is recent enough.
+      - name: Set up software OpenGL
+        if: runner.os == 'Windows'
+        run: |
+          curl -sSfL -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z
+          echo 'c84f03ab5732298821e9d72c9d459f5301a1f1a98ce9a195f0e5fabfc8056d08 *mesa.7z' | sha256sum -c
+          7z x -y -omesa mesa.7z > /dev/null
+          # Next to java.exe is the only place that comes before the system's own. Tests use Gradle's Java.
+          echo 'println("home=" + System.getProperty("java.home"))' > home.gradle
+          home=$(./gradlew -q -I home.gradle help | grep '^home=' | tail -1 | tr -d '\r' | cut -c6-)
+          cp mesa/x64/*.dll "$(cygpath "$home")/bin/"
+          echo GALLIUM_DRIVER=llvmpipe >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          set -o pipefail
+          run=; if [ "$RUNNER_OS" = Linux ]; then run='xvfb-run -a'; fi
+          $run ./gradlew :compose-gltf:jvmTest -Pcomposegltf.buildBridge --no-configuration-cache 2>&1 | tee -a build.log
+
+      - name: Explain the failure
+        if: failure()
+        run: |
+          report() { sed -e 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }'; echo; }
+          echo "::error title=Errors::$(grep -aE 'error|undefined|unresolved|FAILED|Exception|Error:|panic|SIG|^# |X Error|Major opcode|[Ff]ailed to|display' build.log | grep -av '^ *at ' | sed -E 's/^ +//' | cut -c1-300 | awk '!seen[$0]++' | head -60 | report)"
+          echo "::error title=Before the end::$(grep -anE -B14 'finished with non-zero|SIGABRT|SIGSEGV|X Error|STARTED$' build.log | grep -av '	at \|^[0-9]*-  *at ' | tail -40 | cut -c1-250 | report)"
+          echo "::error title=End of the log::$(tail -45 build.log | cut -c1-300 | report)"
+
+      - name: Oldest glibc it runs on
+        if: runner.os == 'Linux'
+        run: |
+          file=compose-gltf/build/bridge/desktop/native/${{ matrix.id }}/${{ matrix.library }}
+          echo "::notice title=glibc::$(objdump -T $file | grep -oE 'GLIBC_[0-9.]+' | sort -uV | tail -1), for $(objdump -T $file | grep -oE 'GLIBC_2\.(3[5-9]|4).*' | sort -u | tr '\n' ' '), $(objdump -p $file | grep NEEDED | awk '{print $2}' | tr '\n' ' ') $(stat -c %s $file)"
+
+      - run: cp compose-gltf/build/bridge/desktop/native/${{ matrix.id }}/${{ matrix.library }} ${{ matrix.id }}-${{ matrix.library }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.id }}
+          path: ${{ matrix.id }}-${{ matrix.library }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/natives-')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/download-artifact@v6
+        with: { path: natives, merge-multiple: true }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fingerprint=$(./gradlew -q :compose-gltf:printBridgeFingerprint | tail -1)
+          { echo 'Desktop libraries that the build of ComposeGLTF downloads. To use them, put this in `compose-gltf/native/natives.properties`:'
+            echo '```properties'
+            echo "release=$GITHUB_REF_NAME"
+            echo "fingerprint=$fingerprint"
+            (cd natives && for file in *; do echo "$(echo "$file" | sed -E 's/-(libcomposegltf|composegltf).*//')=$(sha256sum "$file" | cut -d' ' -f1)"; done)
+            echo '```'; } > notes.md
+          gh release create "$GITHUB_REF_NAME" natives/* --title "Native libraries ${GITHUB_REF_NAME#natives-}" --notes-file notes.md --latest=false
