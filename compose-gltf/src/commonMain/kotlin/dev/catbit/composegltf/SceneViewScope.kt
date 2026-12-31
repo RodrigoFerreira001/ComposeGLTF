@@ -25,10 +25,20 @@ import kotlin.math.roundToInt
  */
 interface SceneViewScope : BoxScope {
 
-    /** Follows the center of a node, or of all the nodes sharing [name], while any is visible. */
+    /**
+     * Follows the center of a node, or of all the nodes sharing [name], while any is visible.
+     *
+     * @param name a [SceneNode.name]
+     * @param alignment the spot of the content that sits on the anchor
+     */
     fun Modifier.anchorToNode(name: String, alignment: Alignment = Alignment.Center): Modifier
 
-    /** Follows a position in world space, such as the one `onNodeClick` reports. */
+    /**
+     * Follows a position in world space, such as the one `onNodeClick` reports.
+     *
+     * @param position X, Y and Z
+     * @param alignment the spot of the content that sits on the anchor
+     */
     fun Modifier.anchorToPosition(
         position: Triple<Float, Float, Float>,
         alignment: Alignment = Alignment.Center,

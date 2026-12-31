@@ -22,10 +22,29 @@ import dev.catbit.composegltf.internal.sceneGestures
  *
  * All callbacks are invoked on the UI thread.
  *
+ * ```kotlin
+ * SceneView(
+ *     state = scene,
+ *     modifier = Modifier.fillMaxSize(),
+ *     onNodeClick = { node, position -> println("${node.name} at $position") },
+ * ) {
+ *     scene.selectedNode?.let { node ->
+ *         Text(node.name, Modifier.anchorToNode(node.name, Alignment.BottomCenter))
+ *     }
+ * }
+ * ```
+ *
+ * @param state what to display, from [rememberSceneState]
+ * @param modifier the viewer has no size of its own: give it one here
+ * @param gestures the gestures to react to
  * @param onNodeClick receives the node under the tap, and the exact position in world space, after
  * [SceneConfig.clickHighlight] is applied
  * @param onEmptyClick the tap did not hit the model
+ * @param onModelLoaded the model is ready, and [SceneState.nodes] has its nodes
+ * @param onModelLoadFailed receives the same error as [SceneLoadState.Failed]
  * @param onModelRendered the first frame showing the loaded model was drawn
+ * @param onCameraChanged receives where the camera is, once for every frame in which it moved
+ * @param content what to display on top of the model
  */
 @Composable
 fun SceneView(

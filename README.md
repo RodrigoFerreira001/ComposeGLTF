@@ -26,6 +26,12 @@ ComposeGLTF is a 3D viewer for Compose Multiplatform. It loads **glTF** and **GL
 - **Real Compose.** Clipping, overlays, scrolling parents and layout changes work as with any other composable.
 - **Quiet.** Nothing is drawn while nothing changes, and nodes painted alike share materials.
 
+<p align="center">
+  <a href="https://rodrigoferreira001.github.io/ComposeGLTF/demo/"><b>Live demo</b></a> ·
+  <a href="https://rodrigoferreira001.github.io/ComposeGLTF/"><b>Guides</b></a> ·
+  <a href="https://rodrigoferreira001.github.io/ComposeGLTF/api/"><b>API reference</b></a>
+</p>
+
 ## Contents
 
 [Install](#install) · [Quick start](#quick-start) · [Gestures](#gestures) · [Features](#features) · [Nodes](#nodes) · [Loading models](#loading-gltf-and-glb-models) · [Platforms](#platforms) · [Sample](#sample) · [Building and testing](#building-and-testing) · [License](#license)
@@ -143,7 +149,7 @@ Limits worth knowing:
 `SceneNode.name` is the `node.name` of the file, untouched: not trimmed, not made unique.
 
 - A name shared by several nodes addresses them all. `SceneNode.index` tells them apart.
-- Operations on a group apply to everything in it.
+- Selecting, hiding or framing a group applies to everything in it. Painting does not: paint the nodes inside.
 - A node without a name gets a path, such as `Armature>[0]`, and `hasOwnName` is false.
 - `isPart` is true for named leaves that have a parent, which is usually what a list of parts should contain.
 - `extras` has the custom properties of the node, as JSON.
@@ -174,7 +180,7 @@ Macs with Intel processors are not supported, as Filament does not publish deskt
 
 ## Sample
 
-The sample is one screen that shows six models and most of the features above. The steel hall has 899 parts to tap.
+The sample is one screen that shows six models and most of the features above. The steel hall has 899 parts to tap. [Try it in the browser](https://rodrigoferreira001.github.io/ComposeGLTF/demo/), or run it:
 
 | | |
 |---|---|

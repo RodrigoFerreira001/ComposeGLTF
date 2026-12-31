@@ -19,10 +19,15 @@ import dev.catbit.composegltf.internal.createRenderBackend
  *
  * Nodes are addressed by [SceneNode.name]. A name shared by several nodes addresses all of them, and
  * an unknown name is ignored.
+ *
+ * Properties are snapshot state: composables that read them are updated when they change.
+ *
+ * @see rememberSceneState
  */
 @Stable
 interface SceneState {
 
+    /** Whether there is a model, and what went wrong if it failed to load. */
     val loadState: SceneLoadState
 
     /** Every node of the loaded model, in file order. Empty until the model is loaded. */
@@ -52,11 +57,13 @@ interface SceneState {
     /** Hides part of the model. It affects what can be tapped, but not what gets framed. */
     var clipPlane: ClipPlane?
 
+    /** How depth is displayed. Starts as [CameraConfig.projection]. */
     var projection: CameraProjection
 
     /**
-     * Replaces the current model, dropping its paint, highlight and visibility. Returns once the model is ready
-     * or has failed to load; a later call supersedes this one.
+     * Replaces the current model, dropping its paint, highlight and visibility. Returns once the model is
+     * ready or has failed to load; a later call supersedes this one. [clipPlane], [projection],
+     * [ghostUnselected] and [isMultiSelection] are kept.
      *
      * Failures are reported by [loadState] and `onModelLoadFailed`, never thrown. Paint and
      * visibility set while the model loads are kept and show up with it. [data] is not retained.
@@ -65,13 +72,29 @@ interface SceneState {
      */
     suspend fun load(data: ByteArray)
 
+    /**
+     * Paints a node. Textures are kept and tinted by the color, so dark ones make it look darker.
+     *
+     * Unlike selection and visibility, paint does not reach the descendants of the node: painting a group
+     * without geometry of its own does nothing.
+     *
+     * @param color [Color.Unspecified] removes the paint
+     */
     fun paintNode(name: String, color: Color)
 
-    /** Paints exactly these nodes, clearing every other one. */
+    /**
+     * Paints exactly these nodes, clearing every other one. Suits state that comes from elsewhere:
+     *
+     * ```kotlin
+     * LaunchedEffect(status) { scene.paintNodes(status.mapValues { it.value.color }) }
+     * ```
+     */
     fun paintNodes(colors: Map<String, Color>)
 
+    /** Gives a node its original color back. */
     fun removePaint(name: String)
 
+    /** Gives every node its original color back. */
     fun resetAllPaintings()
 
     /**
@@ -92,9 +115,13 @@ interface SceneState {
      */
     fun selectNode(name: String) = selectNodes(listOf(name))
 
-    /** Highlights these nodes, instead of any other, and moves the camera to frame them all. */
+    /**
+     * Highlights these nodes, instead of any other, and moves the camera to frame them all. If no node
+     * has these names, it only clears the selection.
+     */
     fun selectNodes(names: Collection<String>)
 
+    /** Removes the highlight from every node. The camera stays where it is. */
     fun clearSelection()
 
     /** Moves the camera to frame these nodes, along with their descendants. */
@@ -112,21 +139,50 @@ interface SceneState {
      */
     suspend fun captureImage(): ImageBitmap?
 
-    /** The current configuration, with the camera's current pose as its initial one. */
+    /**
+     * The current configuration, with the camera's current pose and [projection] as its initial ones. Pass
+     * it to [rememberSceneState] to get back to the same view later. Paint, visibility and [clipPlane] are
+     * not part of it.
+     */
     fun getCurrentSceneConfig(): SceneConfig
 }
 
+/** Where [SceneState.load] is at. */
 sealed interface SceneLoadState {
+    /** Nothing was loaded yet, or loading was cancelled. */
     data object Idle : SceneLoadState
+
+    /** A model is being loaded. The previous one is already gone. */
     data object Loading : SceneLoadState
+
+    /** The model is ready. */
     data object Loaded : SceneLoadState
+
+    /**
+     * The model could not be loaded, and there is none.
+     *
+     * @property error what `onModelLoadFailed` received
+     */
     data class Failed(val error: Throwable) : SceneLoadState
 }
 
 /** The model could not be loaded: the file is invalid, or it needs something unsupported. */
 class SceneLoadException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-/** [config] is only read when the state is created. */
+/**
+ * Creates a [SceneState], along with its engine, and disposes of both when it leaves the composition.
+ *
+ * Call it above whatever moves or replaces the [SceneView], so that the model outlives it. Changes in
+ * screen size are such a case.
+ *
+ * ```kotlin
+ * val scene = rememberSceneState()
+ * LaunchedEffect(model) { scene.load(model) }
+ * SceneView(scene, Modifier.fillMaxSize())
+ * ```
+ *
+ * @param config only read when the state is created
+ */
 @Composable
 fun rememberSceneState(config: SceneConfig = SceneConfig()): SceneState {
     val scope = rememberCoroutineScope()

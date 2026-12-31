@@ -1,0 +1,90 @@
+site_name: ComposeGLTF
+site_description: Interactive 3D viewer of glTF and GLB models for Compose Multiplatform, rendered by Google Filament.
+site_url: https://rodrigoferreira001.github.io/ComposeGLTF/
+
+repo_name: RodrigoFerreira001/ComposeGLTF
+repo_url: https://github.com/RodrigoFerreira001/ComposeGLTF
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.action.edit
+    - search.highlight
+    - search.suggest
+
+extra_css:
+  - stylesheets/extra.css
+
+exclude_docs: |
+  macros.py
+  requirements.txt
+
+plugins:
+  - search
+  - macros:
+      module_name: docs/macros
+      on_undefined: strict
+      on_error_fail: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Getting started: getting_started.md
+  - Guides:
+    - Loading models: guides/loading.md
+    - Nodes: guides/nodes.md
+    - Paint and selection: guides/paint_and_selection.md
+    - Visibility and cuts: guides/visibility.md
+    - Camera and gestures: guides/camera.md
+    - Content on the model: guides/overlays.md
+    - Appearance: guides/appearance.md
+  - Recipes: recipes.md
+  - Platforms: platforms.md
+  - Troubleshooting: troubleshooting.md
+  - API reference: https://rodrigoferreira001.github.io/ComposeGLTF/api/
+  - Live demo: https://rodrigoferreira001.github.io/ComposeGLTF/demo/
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/RodrigoFerreira001/ComposeGLTF

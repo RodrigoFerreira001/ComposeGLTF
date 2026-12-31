@@ -57,6 +57,34 @@ mavenPublishing {
     }
 }
 
+// region API reference
+
+dokka {
+    moduleName = "ComposeGLTF"
+    moduleVersion = libs.versions.composeGltf
+    dokkaPublications.html {
+        // Everything public has to be documented.
+        failOnWarning = true
+    }
+    dokkaSourceSets.configureEach {
+        // The API is all in common code. The others would only repeat it.
+        suppress = name != "commonMain"
+        reportUndocumented = true
+        includes.from("Module.md")
+        sourceLink {
+            localDirectory = file("src")
+            remoteUrl("https://github.com/RodrigoFerreira001/ComposeGLTF/tree/main/compose-gltf/src")
+            remoteLineSuffix = "#L"
+        }
+    }
+    pluginsConfiguration.html {
+        footerMessage = "ComposeGLTF is under the Apache License 2.0"
+        homepageLink = "https://rodrigoferreira001.github.io/ComposeGLTF/"
+    }
+}
+
+// endregion
+
 // region Filament binaries
 
 /** Downloads a file and refuses it unless its content is the expected one. */

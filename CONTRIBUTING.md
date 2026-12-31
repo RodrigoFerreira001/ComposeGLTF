@@ -6,6 +6,7 @@
 |---|---|
 | `compose-gltf` | The library. Most of it is in `commonMain`; each platform implements `RenderBackend` |
 | `compose-gltf/native` | The C++ bridge to Filament, used on iOS and on the desktop |
+| `docs` | The guides, published with the API reference and the demo |
 | `sample` | The sample. It is in `shared`, and `androidApp`, `desktopApp`, `iosApp` and `webApp` run it |
 
 ## Changing the C++ bridge
@@ -39,6 +40,23 @@ Releases that a commit already refers to must not be changed or deleted: their c
   the property, tests that draw are skipped.
 * `PerformanceTest` prints frame times. `SceneStressTest` and `EngineStressTest` try odd models, damaged files, absurd
   sizes and calls in any order.
+
+## Documentation
+
+[The site](https://rodrigoferreira001.github.io/ComposeGLTF/) has the guides of `docs`, the API reference made from the
+KDoc, and the sample running on Wasm. The [Docs](.github/workflows/docs.yml) workflow publishes it on every push to
+`main` that changes any of them.
+
+```shell
+# The guides, at http://127.0.0.1:8000
+pip install -r docs/requirements.txt
+mkdocs serve
+
+# The API reference, in compose-gltf/build/dokka/html
+./gradlew :compose-gltf:dokkaGeneratePublicationHtml
+```
+
+Everything public needs KDoc: the reference fails to build without it.
 
 ## Publishing to Maven Central
 

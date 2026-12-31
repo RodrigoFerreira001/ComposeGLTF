@@ -1,0 +1,20 @@
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1f4a6b;
+  --md-primary-fg-color--light: #2f6690;
+  --md-primary-fg-color--dark: #14344c;
+  --md-accent-fg-color: #1e88e5;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1f4a6b;
+  --md-primary-fg-color--light: #2f6690;
+  --md-primary-fg-color--dark: #14344c;
+  --md-accent-fg-color: #8cc8ff;
+  --md-typeset-a-color: #8cc8ff;
+}
+
+/* The primary color is too dark for an outline on the dark background. */
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  border-color: currentColor;
+  color: var(--md-accent-fg-color);
+}
