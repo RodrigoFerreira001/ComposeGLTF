@@ -43,7 +43,7 @@ ComposeGLTF is published to Maven Central.
 **`gradle/libs.versions.toml`**
 ```toml
 [versions]
-composeGltf = "0.1.0"
+composeGltf = "0.1.1"
 
 [libraries]
 compose-gltf = { module = "dev.catbit:compose-gltf", version.ref = "composeGltf" }
@@ -63,7 +63,7 @@ kotlin {
 Or with direct coordinates:
 
 ```kotlin
-implementation("dev.catbit:compose-gltf:0.1.0")
+implementation("dev.catbit:compose-gltf:0.1.1")
 ```
 
 Its targets are `android`, `iosArm64`, `iosSimulatorArm64`, `jvm`, `wasmJs` and `js`.
