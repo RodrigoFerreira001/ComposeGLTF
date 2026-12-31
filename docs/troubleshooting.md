@@ -36,6 +36,10 @@ The node has a texture, which the color tints. Lights matter too: a side that th
 
 The file does not fit in the Java heap. See [Large models](guides/loading.md#large-models).
 
+## `Filament could not start on this system`
+
+On Linux, there is no X server to connect to. With Wayland, install XWayland.
+
 ## Something else
 
 [Open an issue](https://github.com/RodrigoFerreira001/ComposeGLTF/issues), with the platform and, if possible, the model.

@@ -81,17 +81,38 @@ public:
     // The library stays loaded: the engine uses it too.
     ~IgnoreXErrors() { if (setHandler) setHandler(previous); }
 };
+
+/**
+ * Whether there is an X server, without which Filament ends the whole process. Wayland alone has none.
+ *
+ * The connection is never closed. Some servers, such as Xvfb, start over when the last one is, and refuse
+ * new ones in the meantime.
+ */
+bool hasXServer() {
+    static void* const library = dlopen("libX11.so.6", RTLD_LAZY | RTLD_LOCAL);
+    static void* display = nullptr;
+    if (library && !display) {
+        display = reinterpret_cast<void* (*)(char const*)>(dlsym(library, "XOpenDisplay"))(nullptr);
+    }
+    return display;
+}
 #endif
 
 Engine* createEngine() {
 #ifdef __APPLE__
     return Engine::create();
 #else
-#ifdef __linux__
-    IgnoreXErrors const ignoreXErrors;
-#endif
     // Where there is no Vulkan, which is the default on some systems, the engine aborts instead of failing.
-    return Engine::create(Engine::Backend::OPENGL);
+    Engine::Builder builder;
+    builder.backend(Engine::Backend::OPENGL);
+#ifdef __linux__
+    if (!hasXServer()) return nullptr;
+    IgnoreXErrors const ignoreXErrors;
+    // Otherwise there is a thread that goes through the versions of OpenGL again, for a context of its own,
+    // at any time after the engine was created. By then nothing ignores the errors.
+    builder.feature("backend.disable_parallel_shader_compile", true);
+#endif
+    return builder.build();
 #endif
 }
 
